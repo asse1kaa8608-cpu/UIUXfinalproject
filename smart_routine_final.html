@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Routine Planner</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* === ОСНОВНАЯ ЦВЕТОВАЯ СХЕМА === */
+        :root {
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --primary-light: #d1fae5;
+            --bg-body: #f9fafb;
+            --bg-card: #ffffff;
+            --text: #111827;
+            --text-light: #6b7280;
+            --border: #e5e7eb;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text);
+            line-height: 1.5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* === КОНТЕЙНЕР === */
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: var(--bg-card);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        /* === ШАПКА === */
+        .app-header {
+            padding: 24px 32px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+        }
+
+        .logo-section h1 {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+
+        .logo-section p {
+            color: var(--text-light);
+            font-size: 15px;
+        }
+
+        .user-section {
+            text-align: right;
+        }
+
+        .user-welcome {
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+
+        .user-email {
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        /* === НАВИГАЦИЯ === */
+        .app-nav {
+            display: flex;
+            border-bottom: 1px solid var(--border);
+            background: #f9fafb;
+        }
+
+        .nav-btn {
+            padding: 18px 28px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            font-weight: 600;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-btn:hover {
+            color: var(--text);
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .nav-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            background: white;
+        }
+
+        /* === ОСНОВНОЙ КОНТЕНТ === */
+        .app-main {
+            padding: 32px;
+            min-height: 600px;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* === КАРТОЧКИ === */
+        .card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* === СТРАНИЦА: ДАШБОРД === */
+        .dashboard-quote {
+            font-style: italic;
+            color: var(--text-light);
+            border-left: 4px solid var(--primary);
+            padding-left: 20px;
+            margin: 0 0 40px;
+            font-size: 17px;
+            background: #f9fafb;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .dashboard-quote .author {
+            display: block;
+            margin-top: 8px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 25px 20px;
+        }
+
+        .stat-value {
+            font-size: 48px;
+            font-weight: 800;
+            color: var(--primary);
+            line-height: 1;
+            margin-bottom: 12px;
+        }
+
+        .stat-label {
+            color: var(--text-light);
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .progress-ring {
+            width: 140px;
+            height: 140px;
+            margin: 0 auto 20px;
+            position: relative;
+        }
+
+        .progress-ring-bg, .progress-ring-fill {
+            fill: none;
+            stroke-width: 10;
+            stroke-linecap: round;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+
+        .progress-ring-bg {
+            stroke: #e5e7eb;
+        }
+
+        .progress-ring-fill {
+            stroke: var(--primary);
+            transition: stroke-dashoffset 0.5s ease;
+        }
+
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .progress-percent {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .progress-sub {
+            color: var(--text-light);
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .motivation-msg {
+            background: var(--primary-light);
+            border-radius: 10px;
+            padding: 16px;
+            margin-top: 20px;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        /* === СТРАНИЦА: ТРЕКЕР ПРИВЫЧЕК === */
+        .habit-tracker-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .week-nav {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .current-week {
+            font-weight: 700;
+            color: var(--text);
+            font-size: 18px;
+            background: #f0fdf4;
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: 1px solid #bbf7d0;
+        }
+
+        .week-arrow {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-light);
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .week-arrow:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .add-habit-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.2s;
+        }
+
+        .add-habit-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        /* ТАБЛИЦА ПРИВЫЧЕК */
+        .habit-table-container {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-bottom: 32px;
+        }
+
+        .habit-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+
+        .habit-table thead {
+            background: #f0fdf4;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .habit-table th {
+            padding: 18px 12px;
+            text-align: center;
+            font-weight: 700;
+            color: var(--text);
+            font-size: 15px;
+            border-right: 1px solid var(--border);
+        }
+
+        .habit-table th:first-child {
+            text-align: left;
+            min-width: 200px;
+        }
+
+        .habit-table th:last-child {
+            border-right: none;
+        }
+
+        .habit-table tbody tr {
+            border-bottom: 1px solid var(--border);
+            transition: background 0.2s;
+        }
+
+        .habit-table tbody tr:hover {
+            background: #f9fafb;
+        }
+
+        .habit-table td {
+            padding: 16px 12px;
+            text-align: center;
+            vertical-align: middle;
+            border-right: 1px solid #f3f4f6;
+        }
+
+        .habit-table td:first-child {
+            text-align: left;
+            border-right: 1px solid var(--border);
+        }
+
+        .habit-table td:last-child {
+            border-right: none;
+        }
+
+        /* Ячейка с названием привычки */
+        .habit-cell {
+            min-width: 200px;
+        }
+
+        .habit-name {
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 6px;
+        }
+
+        .habit-desc {
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        /* Кружки для дней */
+        .day-cell {
+            position: relative;
+        }
+
+        .day-circle {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #f3f4f6;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+            color: #9ca3af;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .day-circle:hover {
+            transform: scale(1.1);
+            border-color: var(--primary-light);
+        }
+
+        .day-circle.completed {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .day-circle.completed:hover {
+            background: var(--primary-dark);
+        }
+
+        .day-circle.today {
+            border: 2px solid var(--primary);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+        }
+
+        .day-date {
+            position: absolute;
+            top: -20px;
+            left: 0;
+            right: 0;
+            font-size: 11px;
+            color: var(--text-light);
+            text-align: center;
+        }
+
+        /* Прогресс в процентах */
+        .progress-cell {
+            font-weight: 700;
+            font-size: 18px;
+            color: var(--text);
+        }
+
+        .progress-cell .progress-percent {
+            display: inline-block;
+            padding: 6px 12px;
+            background: #f0fdf4;
+            border-radius: 20px;
+            min-width: 60px;
+        }
+
+        /* Кнопки действий */
+        .actions-cell {
+            min-width: 120px;
+        }
+
+        .action-btn {
+            background: none;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            width: 36px;
+            height: 36px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-light);
+            margin: 0 2px;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            background: #f3f4f6;
+            color: var(--text);
+        }
+
+        .action-btn.delete:hover {
+            background: #fee2e2;
+            color: #dc2626;
+            border-color: #fecaca;
+        }
+
+        /* Ежедневный обзор */
+        .daily-overview {
+            margin-top: 40px;
+        }
+
+        .daily-overview .card-title {
+            margin-bottom: 24px;
+        }
+
+        .daily-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .day-card {
+            padding: 20px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: white;
+        }
+
+        .day-card.today {
+            border-color: var(--primary);
+            background: #f0fdf4;
+        }
+
+        .day-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .day-name {
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .day-date-small {
+            color: var(--text-light);
+            font-size: 13px;
+        }
+
+        .day-progress {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 16px;
+            color: var(--primary);
+            text-align: center;
+        }
+
+        .day-habit-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            padding: 8px;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+
+        .day-habit-item:hover {
+            background: #f9fafb;
+        }
+
+        .day-checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border);
+            border-radius: 4px;
+            cursor: pointer;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .day-checkbox.checked {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .day-habit-name {
+            font-size: 14px;
+            flex-grow: 1;
+        }
+
+        /* === ФОРМА СОЗДАНИЯ ПРИВЫЧКИ === */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .form-input, .form-textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.2s;
+            background: white;
+        }
+
+        .form-input:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .template-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .template-option {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .template-option:hover {
+            border-color: var(--primary);
+            background: #f0fdf4;
+        }
+
+        .template-option.selected {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .template-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .template-desc {
+            color: var(--text-light);
+            font-size: 13px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: #f3f4f6;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+        }
+
+        /* === ФУТЕР === */
+        .app-footer {
+            padding: 20px 32px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            color: var(--text-light);
+            font-size: 14px;
+            background: #f9fafb;
+        }
+
+        /* === УВЕДОМЛЕНИЯ === */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--primary);
+            color: white;
+            padding: 16px 24px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+            max-width: 300px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+
+        /* === АДАПТИВНОСТЬ === */
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+            .app-header { padding: 20px; flex-direction: column; text-align: center; gap: 16px; }
+            .user-section { text-align: center; }
+            .app-nav { overflow-x: auto; }
+            .nav-btn { padding: 16px 20px; font-size: 14px; }
+            .app-main { padding: 20px; }
+            .stats-container { grid-template-columns: 1fr; }
+            .habit-table-container { border: none; }
+            .daily-grid { grid-template-columns: 1fr; }
+            .template-options { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- ШАПКА -->
+        <header class="app-header">
+            <div class="logo-section">
+                <h1><i class="fas fa-tasks"></i> Smart Routine Planner</h1>
+                <p>Cultivate discipline. Track progress. Build sustainable habits.</p>
+            </div>
+            <div class="user-section">
+                <div class="user-welcome">Welcome back, aselyaa</div>
+                <div class="user-email">Today: <span id="currentDate">Thursday, December 18, 2025</span></div>
+            </div>
+        </header>
+
+        <!-- НАВИГАЦИЯ -->
+        <nav class="app-nav">
+            <button class="nav-btn active" data-page="dashboard">
+                <i class="fas fa-home"></i> Dashboard
+            </button>
+            <button class="nav-btn" data-page="habitTracker">
+                <i class="fas fa-chart-line"></i> Habit Tracker
+            </button>
+            <button class="nav-btn" data-page="createHabit">
+                <i class="fas fa-plus-circle"></i> Create Habit
+            </button>
+        </nav>
+
+        <!-- ОСНОВНОЙ КОНТЕНТ -->
+        <main class="app-main">
+            <!-- СТРАНИЦА 1: ДАШБОРД -->
+            <section id="dashboard" class="page active">
+                <div class="dashboard-quote" id="dailyQuote">
+                    <!-- Цитата будет загружена через JavaScript -->
+                </div>
+
+                <div class="stats-container">
+                    <div class="card stat-card">
+                        <div class="stat-label">Today's Progress</div>
+                        <div class="stat-value" id="todayProgress">56%</div>
+                        <div class="progress-ring">
+                            <svg viewBox="0 0 100 100">
+                                <circle class="progress-ring-bg" cx="50" cy="50" r="45"></circle>
+                                <circle class="progress-ring-fill" cx="50" cy="50" r="45" id="todayProgressRing"></circle>
+                            </svg>
+                            <div class="progress-text">
+                                <div class="progress-percent" id="todayProgressText">56%</div>
+                                <div class="progress-sub" id="todayCompleted">1 of 2 completed</div>
+                            </div>
+                        </div>
+                        <div class="motivation-msg" id="todayMotivation">Keep up the momentum!</div>
+                    </div>
+
+                    <div class="card stat-card">
+                        <div class="stat-label">Weekly Progress</div>
+                        <div class="stat-value" id="weeklyProgress">21%</div>
+                        <div class="progress-ring">
+                            <svg viewBox="0 0 100 100">
+                                <circle class="progress-ring-bg" cx="50" cy="50" r="45"></circle>
+                                <circle class="progress-ring-fill" cx="50" cy="50" r="45" id="weeklyProgressRing"></circle>
+                            </svg>
+                            <div class="progress-text">
+                                <div class="progress-percent" id="weeklyProgressText">21%</div>
+                                <div class="progress-sub">This week</div>
+                            </div>
+                        </div>
+                        <div class="motivation-msg">Stay consistent!</div>
+                    </div>
+
+                    <div class="card stat-card">
+                        <div class="stat-label">Overall Discipline</div>
+                        <div class="stat-value" id="overallDiscipline">21%</div>
+                        <div class="progress-ring">
+                            <svg viewBox="0 0 100 100">
+                                <circle class="progress-ring-bg" cx="50" cy="50" r="45"></circle>
+                                <circle class="progress-ring-fill" cx="50" cy="50" r="45" id="overallProgressRing"></circle>
+                            </svg>
+                            <div class="progress-text">
+                                <div class="progress-percent" id="overallProgressText">21%</div>
+                                <div class="progress-sub">All time</div>
+                            </div>
+                        </div>
+                        <div class="motivation-msg">Great discipline!</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- СТРАНИЦА 2: ТРЕКЕР ПРИВЫЧЕК -->
+            <section id="habitTracker" class="page">
+                <div class="habit-tracker-header">
+                    <div>
+                        <h2 class="card-title"><i class="fas fa-chart-line"></i> Habit Tracker</h2>
+                        <div class="week-nav">
+                            <button class="week-arrow" id="prevWeek"><i class="fas fa-chevron-left"></i></button>
+                            <div class="current-week" id="currentWeekDisplay">Week of Dec 15 - Dec 21</div>
+                            <button class="week-arrow" id="nextWeek"><i class="fas fa-chevron-right"></i></button>
+                        </div>
+                    </div>
+                    <button class="add-habit-btn" id="openCreateHabit">
+                        <i class="fas fa-plus"></i> Add Habit
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="habit-table-container">
+                        <table class="habit-table" id="habitTable">
+                            <thead id="habitTableHeader">
+                                <!-- Заголовки будут вставлены через JS -->
+                            </thead>
+                            <tbody id="habitsTableBody">
+                                <!-- Привычки будут добавляться динамически -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card daily-overview">
+                    <h2 class="card-title"><i class="fas fa-calendar-day"></i> Daily Overview</h2>
+                    <div class="daily-grid" id="dailyOverview">
+                        <!-- Ежедневные карточки будут вставлены через JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- СТРАНИЦА 3: СОЗДАНИЕ ПРИВЫЧКИ -->
+            <section id="createHabit" class="page">
+                <h2 class="card-title"><i class="fas fa-plus-circle"></i> Create New Habit</h2>
+                <p class="text-muted" style="margin-bottom: 24px;">Start building better habits today</p>
+
+                <div class="card">
+                    <form id="habitForm">
+                        <div class="form-group">
+                            <label class="form-label" for="habitName">Habit Name *</label>
+                            <input type="text" class="form-input" id="habitName" placeholder="e.g., Read 20 pages, Drink 8 glasses of water" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="habitDescription">Description</label>
+                            <textarea class="form-textarea" id="habitDescription" placeholder="Add details about this habit..."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Use Template (Optional)</label>
+                            <div class="template-options">
+                                <div class="template-option" data-template="water">
+                                    <div class="template-name">Drink 8 glasses of water</div>
+                                    <div class="template-desc">Stay hydrated for health</div>
+                                </div>
+                                <div class="template-option" data-template="learn">
+                                    <div class="template-name">Learn something new</div>
+                                    <div class="template-desc">Study new skill or topic</div>
+                                </div>
+                                <div class="template-option" data-template="read">
+                                    <div class="template-name">Read 20 pages</div>
+                                    <div class="template-desc">Daily reading habit</div>
+                                </div>
+                                <div class="template-option" data-template="exercise">
+                                    <div class="template-name">Morning Exercise</div>
+                                    <div class="template-desc">30 minutes daily</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; gap: 12px; margin-top: 24px;">
+                            <button type="submit" class="btn btn-primary" style="flex: 1;">
+                                <i class="fas fa-check"></i> Create Habit
+                            </button>
+                            <button type="button" class="btn btn-secondary" id="cancelCreate" style="flex: 1;">
+                                Cancel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </main>
+
+        <!-- ФУТЕР -->
+        <footer class="app-footer">
+            <p>Smart Routine Planner © 2024. Built with focus and dedication to help you build better habits.</p>
+            <p style="margin-top: 8px; font-size: 12px;">All data is stored locally in your browser.</p>
+        </footer>
+    </div>
+
+    <script>
+        // ===================== ОСНОВНОЙ КОД ПРИЛОЖЕНИЯ =====================
+
+        // ЦИТАТЫ ДЛЯ ДАШБОРДА (будут меняться каждый день)
+        const dailyQuotes = [
+            {
+                quote: "Your future is created by what you do today, not tomorrow.",
+                author: "Robert Kiyosaki"
+            },
+            {
+                quote: "The secret of getting ahead is getting started.",
+                author: "Mark Twain"
+            },
+            {
+                quote: "Small daily improvements are the key to staggering long-term results.",
+                author: "Darren Hardy"
+            },
+            {
+                quote: "Discipline is choosing between what you want now and what you want most.",
+                author: "Abraham Lincoln"
+            },
+            {
+                quote: "We are what we repeatedly do. Excellence, then, is not an act, but a habit.",
+                author: "Aristotle"
+            },
+            {
+                quote: "The only way to do great work is to love what you do.",
+                author: "Steve Jobs"
+            },
+            {
+                quote: "Success is the sum of small efforts, repeated day in and day out.",
+                author: "Robert Collier"
+            }
+        ];
+
+        // ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ
+        let habits = JSON.parse(localStorage.getItem('habits')) || [];
+        let currentWeekOffset = 0;
+        let today = new Date();
+
+        // ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ
+        document.addEventListener('DOMContentLoaded', function() {
+            // Устанавливаем текущую дату
+            updateCurrentDate();
+            
+            // Показываем случайную цитату
+            showRandomQuote();
+            
+            // Инициализируем навигацию
+            initNavigation();
+            
+            // Инициализируем трекер привычек
+            updateHabitTracker();
+            
+            // Обновляем прогресс на дашборде
+            updateAllProgress();
+            
+            // Если привычек нет, добавляем примеры
+            if (habits.length === 0) {
+                // Можно раскомментировать для демо-данных
+                // addDemoHabits();
+            }
+            
+            // Обновляем кольца прогресса
+            updateProgressRings();
+        });
+
+        // ========== ОБНОВЛЕНИЕ ДАТЫ ==========
+        function updateCurrentDate() {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = today.toLocaleDateString('en-US', options);
+        }
+
+        // ========== СЛУЧАЙНАЯ ЦИТАТА ==========
+        function showRandomQuote() {
+            const randomIndex = Math.floor(Math.random() * dailyQuotes.length);
+            const quote = dailyQuotes[randomIndex];
+            const quoteElement = document.getElementById('dailyQuote');
+            quoteElement.innerHTML = `"${quote.quote}"<br><span class="author">- ${quote.author}</span>`;
+        }
+
+        // ========== НАВИГАЦИЯ ==========
+        function initNavigation() {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const pageId = this.getAttribute('data-page');
+                    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                    document.getElementById(pageId).classList.add('active');
+                    
+                    if (pageId === 'habitTracker') {
+                        updateHabitTracker();
+                    } else if (pageId === 'dashboard') {
+                        showRandomQuote();
+                    }
+                });
+            });
+
+            document.getElementById('openCreateHabit').addEventListener('click', () => {
+                document.querySelector('.nav-btn[data-page="createHabit"]').click();
+            });
+
+            document.getElementById('cancelCreate').addEventListener('click', () => {
+                document.querySelector('.nav-btn[data-page="habitTracker"]').click();
+            });
+        }
+
+        // ========== РАБОТА С ДАТАМИ ==========
+        function getWeekDates(weekOffset = 0) {
+            const now = new Date();
+            const currentDay = now.getDay();
+            const diffToMonday = currentDay === 0 ? -6 : 1 - currentDay;
+            
+            const monday = new Date(now);
+            monday.setDate(now.getDate() + diffToMonday + (weekOffset * 7));
+            monday.setHours(0, 0, 0, 0);
+            
+            const weekDates = [];
+            for (let i = 0; i < 7; i++) {
+                const date = new Date(monday);
+                date.setDate(monday.getDate() + i);
+                weekDates.push(date);
+            }
+            
+            return weekDates;
+        }
+
+        function formatDateDisplay(weekDates) {
+            const first = weekDates[0];
+            const last = weekDates[6];
+            
+            const options = { month: 'short', day: 'numeric' };
+            return `Week of ${first.toLocaleDateString('en-US', options)} - ${last.toLocaleDateString('en-US', options)}`;
+        }
+
+        function formatDayHeader(date) {
+            const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            const dayName = days[date.getDay()];
+            const dayNum = date.getDate();
+            return { dayName, dayNum };
+        }
+
+        function isToday(date) {
+            const today = new Date();
+            return date.getDate() === today.getDate() &&
+                   date.getMonth() === today.getMonth() &&
+                   date.getFullYear() === today.getFullYear();
+        }
+
+        // ========== РАБОТА С ПРИВЫЧКАМИ ==========
+        function saveHabits() {
+            localStorage.setItem('habits', JSON.stringify(habits));
+            updateAllProgress();
+            updateProgressRings();
+        }
+
+        function addHabit(habitData) {
+            const habit = {
+                id: Date.now(),
+                name: habitData.name,
+                description: habitData.description || '',
+                color: habitData.color || '#10b981',
+                created: new Date().toISOString(),
+                completions: {}
+            };
+            
+            habits.push(habit);
+            saveHabits();
+            updateHabitTracker();
+            showNotification(`Habit "${habit.name}" created successfully!`);
+        }
+
+        function deleteHabit(habitId) {
+            if (confirm('Are you sure you want to delete this habit? All progress will be lost.')) {
+                habits = habits.filter(h => h.id !== habitId);
+                saveHabits();
+                updateHabitTracker();
+                showNotification('Habit deleted successfully.');
+            }
+        }
+
+        function toggleHabitCompletion(habitId, dateStr) {
+            const habit = habits.find(h => h.id === habitId);
+            if (!habit) return;
+            
+            // Переключаем статус: undefined -> true -> false -> undefined
+            const currentStatus = habit.completions[dateStr];
+            
+            if (currentStatus === undefined) {
+                habit.completions[dateStr] = true;
+            } else if (currentStatus === true) {
+                habit.completions[dateStr] = false;
+            } else {
+                delete habit.completions[dateStr];
+            }
+            
+            saveHabits();
+            updateHabitTracker();
+        }
+
+        // ========== ОБНОВЛЕНИЕ ИНТЕРФЕЙСА ==========
+        function updateHabitTracker() {
+            const weekDates = getWeekDates(currentWeekOffset);
+            const tableHeader = document.getElementById('habitTableHeader');
+            const tableBody = document.getElementById('habitsTableBody');
+            const dailyOverview = document.getElementById('dailyOverview');
+            
+            // Обновляем отображение недели
+            document.getElementById('currentWeekDisplay').textContent = formatDateDisplay(weekDates);
+            
+            // Обновляем заголовки таблицы
+            updateTableHeader(tableHeader, weekDates);
+            
+            // Обновляем тело таблицы
+            updateTableBody(tableBody, weekDates);
+            
+            // Обновляем ежедневный обзор
+            updateDailyOverview(dailyOverview, weekDates);
+            
+            // Добавляем обработчики событий
+            addEventListeners();
+        }
+
+        function updateTableHeader(header, weekDates) {
+            header.innerHTML = '';
+            const headerRow = document.createElement('tr');
+            
+            // Колонка для названия привычки
+            const habitHeader = document.createElement('th');
+            habitHeader.textContent = 'Habit';
+            habitHeader.style.textAlign = 'left';
+            headerRow.appendChild(habitHeader);
+            
+            // Колонки для дней недели
+            weekDates.forEach(date => {
+                const dayHeader = document.createElement('th');
+                const { dayName, dayNum } = formatDayHeader(date);
+                dayHeader.innerHTML = `
+                    <div>${dayName}</div>
+                    <div style="font-size: 12px; color: #6b7280;">${dayNum}</div>
+                `;
+                if (isToday(date)) {
+                    dayHeader.style.background = '#f0fdf4';
+                }
+                headerRow.appendChild(dayHeader);
+            });
+            
+            // Колонки для прогресса и действий
+            const progressHeader = document.createElement('th');
+            progressHeader.textContent = 'Progress';
+            headerRow.appendChild(progressHeader);
+            
+            const actionsHeader = document.createElement('th');
+            actionsHeader.textContent = 'Actions';
+            headerRow.appendChild(actionsHeader);
+            
+            header.appendChild(headerRow);
+        }
+
+        function updateTableBody(tableBody, weekDates) {
+            tableBody.innerHTML = '';
+            
+            if (habits.length === 0) {
+                const emptyRow = document.createElement('tr');
+                emptyRow.innerHTML = `
+                    <td colspan="10" style="text-align: center; padding: 60px 20px; color: #6b7280;">
+                        <i class="fas fa-clipboard-list" style="font-size: 48px; margin-bottom: 16px; display: block; opacity: 0.5;"></i>
+                        <h3 style="margin-bottom: 8px;">No habits yet</h3>
+                        <p>Create your first habit to start tracking your progress.</p>
+                        <button class="btn btn-primary" id="createFirstHabit" style="margin-top: 20px;">
+                            <i class="fas fa-plus"></i> Create Your First Habit
+                        </button>
+                    </td>
+                `;
+                tableBody.appendChild(emptyRow);
+                
+                document.getElementById('createFirstHabit')?.addEventListener('click', () => {
+                    document.querySelector('.nav-btn[data-page="createHabit"]').click();
+                });
+                
+                return;
+            }
+            
+            habits.forEach(habit => {
+                const row = document.createElement('tr');
+                
+                // Ячейка с названием привычки
+                const nameCell = document.createElement('td');
+                nameCell.className = 'habit-cell';
+                nameCell.innerHTML = `
+                    <div class="habit-name">${habit.name}</div>
+                    <div class="habit-desc">${habit.description || 'No description'}</div>
+                `;
+                row.appendChild(nameCell);
+                
+                // Ячейки для дней недели
+                let completedCount = 0;
+                weekDates.forEach(date => {
+                    const dateStr = date.toISOString().split('T')[0];
+                    const isCompleted = habit.completions[dateStr] === true;
+                    const isPartial = habit.completions[dateStr] === false;
+                    
+                    if (isCompleted) completedCount++;
+                    
+                    const dayCell = document.createElement('td');
+                    dayCell.className = 'day-cell';
+                    
+                    const circle = document.createElement('div');
+                    circle.className = `day-circle ${isCompleted ? 'completed' : ''} ${isToday(date) ? 'today' : ''}`;
+                    circle.setAttribute('data-date', dateStr);
+                    circle.setAttribute('data-habit-id', habit.id);
+                    
+                    if (isCompleted) {
+                        circle.innerHTML = '<i class="fas fa-check"></i>';
+                    } else if (isPartial) {
+                        circle.innerHTML = '<i class="fas fa-minus"></i>';
+                    } else {
+                        circle.innerHTML = '<i class="far fa-circle"></i>';
+                    }
+                    
+                    dayCell.appendChild(circle);
+                    row.appendChild(dayCell);
+                });
+                
+                // Ячейка прогресса
+                const progressCell = document.createElement('td');
+                progressCell.className = 'progress-cell';
+                const progressPercent = Math.round((completedCount / 7) * 100);
+                progressCell.innerHTML = `<span class="progress-percent">${progressPercent}%</span>`;
+                row.appendChild(progressCell);
+                
+                // Ячейка действий
+                const actionsCell = document.createElement('td');
+                actionsCell.className = 'actions-cell';
+                actionsCell.innerHTML = `
+                    <button class="action-btn edit-habit" title="Edit habit" data-habit-id="${habit.id}">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="action-btn delete delete-habit" title="Delete habit" data-habit-id="${habit.id}">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                `;
+                row.appendChild(actionsCell);
+                
+                tableBody.appendChild(row);
+            });
+        }
+
+        function updateDailyOverview(container, weekDates) {
+            container.innerHTML = '';
+            
+            weekDates.forEach(date => {
+                const { dayName, dayNum } = formatDayHeader(date);
+                const dateStr = date.toISOString().split('T')[0];
+                const month = date.toLocaleDateString('en-US', { month: 'short' });
+                
+                // Считаем прогресс для дня
+                let completed = 0;
+                let total = habits.length;
+                
+                habits.forEach(habit => {
+                    if (habit.completions[dateStr] === true) {
+                        completed++;
+                    }
+                });
+                
+                const dayProgress = total > 0 ? Math.round((completed / total) * 100) : 0;
+                
+                const dayCard = document.createElement('div');
+                dayCard.className = `day-card ${isToday(date) ? 'today' : ''}`;
+                dayCard.innerHTML = `
+                    <div class="day-card-header">
+                        <div class="day-name">${dayName}</div>
+                        <div class="day-date-small">${month} ${dayNum}</div>
+                    </div>
+                    <div class="day-progress">${dayProgress}%</div>
+                    <div class="day-habits">
+                        ${habits.map(habit => {
+                            const isCompleted = habit.completions[dateStr] === true;
+                            const isPartial = habit.completions[dateStr] === false;
+                            let icon = '○';
+                            if (isCompleted) icon = '✓';
+                            else if (isPartial) icon = '–';
+                            
+                            return `
+                                <div class="day-habit-item" data-habit-id="${habit.id}" data-date="${dateStr}">
+                                    <div class="day-checkbox ${isCompleted ? 'checked' : ''}">
+                                        ${isCompleted ? '✓' : ''}
+                                    </div>
+                                    <div class="day-habit-name">${habit.name}</div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+                
+                container.appendChild(dayCard);
+            });
+        }
+
+        function addEventListeners() {
+            // Обработчики для кружков в таблице
+            document.querySelectorAll('.day-circle').forEach(circle => {
+                circle.addEventListener('click', function() {
+                    const habitId = parseInt(this.getAttribute('data-habit-id'));
+                    const dateStr = this.getAttribute('data-date');
+                    toggleHabitCompletion(habitId, dateStr);
+                });
+            });
+            
+            // Обработчики для чекбоксов в ежедневном обзоре
+            document.querySelectorAll('.day-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('click', function() {
+                    const habitId = parseInt(this.closest('.day-habit-item').getAttribute('data-habit-id'));
+                    const dateStr = this.closest('.day-habit-item').getAttribute('data-date');
+                    toggleHabitCompletion(habitId, dateStr);
+                });
+            });
+            
+            // Обработчики для кнопок удаления
+            document.querySelectorAll('.delete-habit').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const habitId = parseInt(this.getAttribute('data-habit-id'));
+                    deleteHabit(habitId);
+                });
+            });
+            
+            // Навигация по неделям
+            document.getElementById('prevWeek').addEventListener('click', () => {
+                currentWeekOffset--;
+                updateHabitTracker();
+            });
+            
+            document.getElementById('nextWeek').addEventListener('click', () => {
+                currentWeekOffset++;
+                updateHabitTracker();
+            });
+        }
+
+        function updateAllProgress() {
+            if (habits.length === 0) {
+                // Сбрасываем все к 0
+                ['todayProgress', 'todayProgressText', 'weeklyProgress', 'weeklyProgressText', 
+                 'overallDiscipline', 'overallProgressText'].forEach(id => {
+                    document.getElementById(id).textContent = '0%';
+                });
+                document.getElementById('todayCompleted').textContent = '0 of 0 completed';
+                return;
+            }
+            
+            const todayStr = new Date().toISOString().split('T')[0];
+            const weekDates = getWeekDates(0);
+            const weekDateStrs = weekDates.map(d => d.toISOString().split('T')[0]);
+            
+            // Прогресс на сегодня
+            const todayCompleted = habits.filter(h => h.completions[todayStr] === true).length;
+            const todayProgress = Math.round((todayCompleted / habits.length) * 100);
+            
+            document.getElementById('todayProgress').textContent = `${todayProgress}%`;
+            document.getElementById('todayProgressText').textContent = `${todayProgress}%`;
+            document.getElementById('todayCompleted').textContent = `${todayCompleted} of ${habits.length} completed`;
+            
+            // Мотивационные сообщения
+            const todayMotivation = document.getElementById('todayMotivation');
+            if (todayProgress === 0) {
+                todayMotivation.textContent = 'Start your day strong!';
+            } else if (todayProgress < 50) {
+                todayMotivation.textContent = 'Keep going!';
+            } else if (todayProgress < 100) {
+                todayMotivation.textContent = 'Great job!';
+            } else {
+                todayMotivation.textContent = 'Perfect! All done.';
+            }
+            
+            // Прогресс за неделю
+            let weeklyCompleted = 0;
+            habits.forEach(habit => {
+                weekDateStrs.forEach(dateStr => {
+                    if (habit.completions[dateStr] === true) {
+                        weeklyCompleted++;
+                    }
+                });
+            });
+            
+            const weeklyTotal = habits.length * 7;
+            const weeklyProgress = Math.round((weeklyCompleted / weeklyTotal) * 100);
+            
+            document.getElementById('weeklyProgress').textContent = `${weeklyProgress}%`;
+            document.getElementById('weeklyProgressText').textContent = `${weeklyProgress}%`;
+            
+            // Общий прогресс
+            let allCompleted = 0;
+            let allTotal = 0;
+            
+            habits.forEach(habit => {
+                Object.values(habit.completions).forEach(status => {
+                    allTotal++;
+                    if (status === true) allCompleted++;
+                });
+            });
+            
+            const overallProgress = allTotal > 0 ? Math.round((allCompleted / allTotal) * 100) : 0;
+            
+            document.getElementById('overallDiscipline').textContent = `${overallProgress}%`;
+            document.getElementById('overallProgressText').textContent = `${overallProgress}%`;
+        }
+
+        function updateProgressRings() {
+            const todayProgress = parseInt(document.getElementById('todayProgress').textContent) || 0;
+            const weeklyProgress = parseInt(document.getElementById('weeklyProgress').textContent) || 0;
+            const overallProgress = parseInt(document.getElementById('overallDiscipline').textContent) || 0;
+            
+            updateProgressRing('todayProgressRing', todayProgress);
+            updateProgressRing('weeklyProgressRing', weeklyProgress);
+            updateProgressRing('overallProgressRing', overallProgress);
+        }
+
+        function updateProgressRing(ringId, percent) {
+            const ring = document.getElementById(ringId);
+            if (!ring) return;
+            
+            const radius = 45;
+            const circumference = 2 * Math.PI * radius;
+            const offset = circumference - (percent / 100) * circumference;
+            
+            ring.style.strokeDasharray = `${circumference} ${circumference}`;
+            ring.style.strokeDashoffset = offset;
+        }
+
+        // ========== ФОРМА СОЗДАНИЯ ПРИВЫЧКИ ==========
+        document.getElementById('habitForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('habitName').value.trim();
+            if (!name) {
+                alert('Please enter a habit name.');
+                return;
+            }
+            
+            const description = document.getElementById('habitDescription').value.trim();
+            
+            addHabit({
+                name,
+                description
+            });
+            
+            this.reset();
+            document.querySelector('.nav-btn[data-page="habitTracker"]').click();
+        });
+
+        // Шаблоны привычек
+        document.querySelectorAll('.template-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.template-option').forEach(o => o.classList.remove('selected'));
+                this.classList.add('selected');
+                
+                const template = this.getAttribute('data-template');
+                
+                let name, description;
+                
+                switch(template) {
+                    case 'water':
+                        name = 'Drink 8 glasses of water';
+                        description = 'Stay hydrated for health. Drink at least 8 glasses throughout the day.';
+                        break;
+                    case 'learn':
+                        name = 'Learn something new';
+                        description = 'Study new skill or topic for at least 30 minutes daily.';
+                        break;
+                    case 'read':
+                        name = 'Read 20 pages';
+                        description = 'Read at least 20 pages of a book each day.';
+                        break;
+                    case 'exercise':
+                        name = 'Morning Exercise';
+                        description = '30 minutes of physical activity to start your day right.';
+                        break;
+                }
+                
+                document.getElementById('habitName').value = name;
+                document.getElementById('habitDescription').value = description;
+                document.getElementById('habitName').focus();
+            });
+        });
+
+        // ========== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ==========
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.innerHTML = `
+                <i class="fas fa-check-circle"></i>
+                <span>${message}</span>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        // Демо-данные для тестирования
+        function addDemoHabits() {
+            const demoHabits = [
+                {
+                    name: 'Learn something new',
+                    description: 'Study new skill or topic learning',
+                    color: '#10b981'
+                },
+                {
+                    name: 'Drink 8 glasses of water',
+                    description: 'Stay hydrated for health',
+                    color: '#3b82f6'
+                },
+                {
+                    name: 'Read 20 pages',
+                    description: 'Daily reading habit',
+                    color: '#8b5cf6'
+                }
+            ];
+            
+            // Добавляем привычки с некоторыми выполненными днями
+            demoHabits.forEach((habitData, index) => {
+                const habit = {
+                    id: Date.now() + index,
+                    name: habitData.name,
+                    description: habitData.description,
+                    color: habitData.color,
+                    created: new Date().toISOString(),
+                    completions: {}
+                };
+                
+                // Добавляем некоторые выполенные дни для демонстрации
+                const today = new Date();
+                for (let i = 0; i < 3; i++) {
+                    const date = new Date(today);
+                    date.setDate(today.getDate() - i);
+                    const dateStr = date.toISOString().split('T')[0];
+                    habit.completions[dateStr] = Math.random() > 0.5;
+                }
+                
+                habits.push(habit);
+            });
+            
+            saveHabits();
+        }
+    </script>
+</body>
+</html>
